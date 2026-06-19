@@ -98,7 +98,6 @@ body {
   text-shadow:0 0 10px #ff0000;
 }
 
-/* FINAL PIC SCREEN */
 .final-pic {
   background:#000;
   display:none;
@@ -163,7 +162,7 @@ body {
 </div>
 
 <div class="screen final-pic" id="finalPic">
-  <img src="https://i.ibb.co/s9dPWLLd/png-myphoto.jpg" alt="Hasnain Mahi">
+  <img src="png.myphoto.jpg" alt="Hasnain Mahi">
   <div class="final-text">
     HASNAIN MAHI<br><br>
     BHAI KUCH NI 😊<br>
@@ -176,10 +175,6 @@ body {
 
 <audio id="warningSound">
   <source src="https://cdn.pixabay.com/download/audio/2022/03/24/audio_c6b2d2c4e8.mp3" type="audio/mpeg">
-</audio>
-
-<audio id="laughSound">
-  <source src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_0625c1539c.mp3" type="audio/mpeg">
 </audio>
 
 <script>
@@ -200,7 +195,7 @@ document.getElementById('mainScreen').onclick = function() {
   
   setTimeout(() => {
     document.getElementById('flash').classList.remove('active');
-  }, 500);
+  }, 400);
   
   if(taps <= 3) {
     this.style.display = 'none';
@@ -209,30 +204,26 @@ document.getElementById('mainScreen').onclick = function() {
     document.getElementById('skullIcon').textContent = skulls[taps-1];
     warningDiv.classList.add('show');
     
-    // Timer bar reset
     let timerBar = document.getElementById('timerBar');
     timerBar.style.animation = 'none';
     setTimeout(() => {
       timerBar.style.animation = 'timerCount 5s linear';
     }, 10);
     
-    // 5 SECOND WARNING TIME - PARHNE KA TIME
     setTimeout(() => {
       if(taps < 3) {
         warningDiv.classList.remove('show');
         this.style.display = 'flex';
       } else {
-        // 3RD TAP KE BAAD PIC + FUN MESSAGE
         warningDiv.style.display = 'none';
         document.getElementById('flash').classList.add('active');
-        document.getElementById('laughSound').play().catch(e => {});
         document.getElementById('finalPic').classList.add('show');
         document.getElementById('tapCount').style.display = 'none';
       }
-    }, 9000);
+    }, 8000);
   }
 }
 </script>
 
 </body>
-</html>
+</html> 
