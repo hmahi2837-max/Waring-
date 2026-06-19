@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚠️</title>
+<style>
+* {margin:0; padding:0; box-sizing:border-box;}
+body {
+  background:#000;
+  overflow:hidden;
+  height:100vh;
+  font-family:Arial;
+  user-select:none;
+}
+
+.screen {
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  z-index:9999;
+  cursor:pointer;
+}
+
+.start-screen {
+  background:#000;
+  color:#fff;
+  font-size:1.8rem;
+  font-weight:bold;
+}
+
+.warning-screen {
+  background:radial-gradient(circle, #1a0000, #000);
+  color:#ff0000;
+  display:none;
+  text-align:center;
+  padding:20px;
+}
+.warning-screen.show { 
+  display:flex;
+  animation:warningPulse 0.5s infinite;
+}
+@keyframes warningPulse {
+  0%,100% { background:radial-gradient(circle, #1a0000, #000); }
+  50% { background:radial-gradient(circle, #330000, #000); }
+}
+
+.warning-text {
+  font-size:2.2rem;
+  font-weight:900;
+  text-shadow:0 0 20px #ff0000, 3px 3px 0 #000;
+  line-height:1.5;
+  animation:shakeText 0.2s infinite;
+}
+@keyframes shakeText {
+  0%,100% { transform:translateX(0); }
+  25% { transform:translateX(-4px) rotate(-1deg); }
+  75% { transform:translateX(4px) rotate(1deg); }
+}
+
+.skull {
+  font-size:5rem;
+  margin-bottom:20px;
+  animation:skullBounce 1s infinite;
+}
+@keyframes skullBounce {
+  0%,100% { transform:scale(1); }
+  50% { transform:scale(1.2); }
+}
+
+.timer-bar {
+  position:fixed;
+  bottom:0;
+  left:0;
+  height:10px;
+  background:linear-gradient(90deg, #ff0000, #ff6600);
+  width:100%;
+  z-index:99999;
+  animation:timerCount 5s linear;
+}
+@keyframes timerCount {
+  from { width:100%; }
+  to { width:0%; }
+}
+
+.tap-counter {
+  position:fixed;
+  top:15px;
+  right:15px;
+  color:#ff0000;
+  font-size:1.3rem;
+  font-weight:bold;
+  z-index:99999;
+  text-shadow:0 0 10px #ff0000;
+}
+
+/* FINAL PIC SCREEN */
+.final-pic {
+  background:#000;
+  display:none;
+}
+.final-pic.show { display:flex; }
+.final-pic img {
+  max-width:90%;
+  max-height:75vh;
+  border:8px solid #00ff00;
+  box-shadow:0 0 50px #00ff00;
+  border-radius:20px;
+  animation:picPop 0.6s ease-out;
+}
+@keyframes picPop {
+  0% { transform:scale(0) rotate(-360deg); opacity:0; }
+  70% { transform:scale(1.1) rotate(10deg); opacity:1; }
+  100% { transform:scale(1) rotate(0deg); opacity:1; }
+}
+
+.final-text {
+  color:#00ff00; 
+  margin-top:25px; 
+  font-size:2rem;
+  font-weight:900;
+  text-shadow:0 0 15px #00ff00;
+  text-align:center;
+  line-height:1.4;
+  animation:funBlink 1s infinite;
+}
+@keyframes funBlink {
+  0%,100% { opacity:1; }
+  50% { opacity:0.7; }
+}
+
+.flash {
+  position:fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background:#fff;
+  z-index:10000;
+  opacity:0;
+  pointer-events:none;
+}
+.flash.active { animation:flashEffect 0.4s ease-out; }
+@keyframes flashEffect {
+  0% { opacity:0; }
+  50% { opacity:1; }
+  100% { opacity:0; }
+}
+</style>
+</head>
+<body>
+
+<div class="screen start-screen" id="mainScreen">
+  TAP TO OPEN<br><br>👆
+</div>
+
+<div class="screen warning-screen" id="warningScreen">
+  <div class="skull" id="skullIcon">💀</div>
+  <div class="warning-text" id="warningText"></div>
+  <div class="timer-bar" id="timerBar"></div>
+</div>
+
+<div class="screen final-pic" id="finalPic">
+  <img src="https://i.ibb.co/s9dPWLLd/png-myphoto.jpg" alt="Hasnain Mahi">
+  <div class="final-text">
+    HASNAIN MAHI<br><br>
+    BHAI KUCH NI 😊<br>
+    JUST FUN THA 😂
+  </div>
+</div>
+
+<div class="flash" id="flash"></div>
+<div class="tap-counter" id="tapCount">⚠️ 0/3</div>
+
+<audio id="warningSound">
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/24/audio_c6b2d2c4e8.mp3" type="audio/mpeg">
+</audio>
+
+<audio id="laughSound">
+  <source src="https://cdn.pixabay.com/download/audio/2021/08/04/audio_0625c1539c.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+let taps = 0;
+const warnings = [
+  "⚠️ PEHLI WARNING ⚠️<br><br>BHAI RUK JA<br>AGY KHATRA HAI<br>TERA PHONE HANG HO JAYEGA",
+  "☠️ DUSRI WARNING ☠️<br><br>BHAI MAIN KEH RAHA HUN<br>WAPIS CHALA JA<br>TERA NUQSAN HO JAYEGA",
+  "💀 AKHRI WARNING 💀<br><br>BAS KAR BHAI<br>AB BHI WAQT HAI<br>BAAD MEIN MAT KEHNA BATAYA NI"
+];
+
+const skulls = ["💀", "☠️", "👻"];
+
+document.getElementById('mainScreen').onclick = function() {
+  taps++;
+  document.getElementById('tapCount').textContent = `⚠️ ${taps}/3`;
+  document.getElementById('warningSound').play().catch(e => {});
+  document.getElementById('flash').classList.add('active');
+  
+  setTimeout(() => {
+    document.getElementById('flash').classList.remove('active');
+  }, 500);
+  
+  if(taps <= 3) {
+    this.style.display = 'none';
+    let warningDiv = document.getElementById('warningScreen');
+    document.getElementById('warningText').innerHTML = warnings[taps-1];
+    document.getElementById('skullIcon').textContent = skulls[taps-1];
+    warningDiv.classList.add('show');
+    
+    // Timer bar reset
+    let timerBar = document.getElementById('timerBar');
+    timerBar.style.animation = 'none';
+    setTimeout(() => {
+      timerBar.style.animation = 'timerCount 5s linear';
+    }, 10);
+    
+    // 5 SECOND WARNING TIME - PARHNE KA TIME
+    setTimeout(() => {
+      if(taps < 3) {
+        warningDiv.classList.remove('show');
+        this.style.display = 'flex';
+      } else {
+        // 3RD TAP KE BAAD PIC + FUN MESSAGE
+        warningDiv.style.display = 'none';
+        document.getElementById('flash').classList.add('active');
+        document.getElementById('laughSound').play().catch(e => {});
+        document.getElementById('finalPic').classList.add('show');
+        document.getElementById('tapCount').style.display = 'none';
+      }
+    }, 9000);
+  }
+}
+</script>
+
+</body>
+</html>
